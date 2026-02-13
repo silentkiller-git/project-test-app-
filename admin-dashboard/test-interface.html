@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Test - Exam Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .test-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 24px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .test-title {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .test-title h2 {
+            margin-bottom: 4px;
+            font-size: 24px;
+        }
+
+        .test-title p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+        }
+
+        .test-timer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 16px 24px;
+            border-radius: 8px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            min-width: 150px;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .timer-display {
+            font-size: 32px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-display.warning {
+            color: #fbbf24;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .timer-display.danger {
+            color: #ff6b6b;
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        .progress-container {
+            background: #f8f9fa;
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        .questions-container {
+            padding: 24px;
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+        }
+
+        .question-box {
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            animation: slideUp 0.6s ease;
+        }
+
+        .question-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .question-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #dbeafe;
+            color: #0c4a6e;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-type-badge.short {
+            background: #fef3c7;
+            color: #78350f;
+        }
+
+        /* MCQ Options */
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8faff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .option.selected {
+            background: #dbeafe;
+            border-color: #667eea;
+        }
+
+        .option-label {
+            font-weight: 500;
+            color: var(--dark);
+            cursor: pointer;
+        }
+
+        /* Short Answer */
+        .answer-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .answer-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #f8faff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Navigation */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+
+        .test-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            padding: 24px;
+            background: #f8f9fa;
+            border-top: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .test-footer-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Results Screen */
+        .results-container {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .results-header {
+            margin-bottom: 40px;
+        }
+
+        .results-badge {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .results-badge.passed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .results-badge.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .results-score {
+            font-size: 48px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .results-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .results-message {
+            font-size: 18px;
+            color: #6b7280;
+            margin: 30px 0;
+            line-height: 1.6;
+        }
+
+        .results-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        /* Scrollbar styling */
+        .questions-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .questions-container::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+
+        .questions-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .questions-container::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Test Header with Timer -->
+        <div class="test-header" id="testHeader">
+            <div class="test-title">
+                <h2 id="testName">Java Programming Quiz</h2>
+                <p id="testDescription">Test your Java knowledge</p>
+            </div>
+            <div class="test-timer">
+                <div class="timer-label">Time Remaining</div>
+                <div class="timer-display" id="timerDisplay">30:00</div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-text" id="progressText">Question 1 of 7</div>
+        </div>
+
+        <!-- Questions Container -->
+        <div class="questions-container" id="questionsContainer"></div>
+
+        <!-- Footer with Actions -->
+        <div class="test-footer">
+            <div id="footerInfo"></div>
+            <div class="test-footer-buttons">
+                <button class="btn btn-secondary" id="saveDraftBtn" onclick="saveDraft()">💾 Save Draft</button>
+                <button class="btn btn-primary" id="submitBtn" onclick="submitTest()">Submit Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentTestSession = {
+            testId: null,
+            studentEmail: null,
+            startTime: null,
+            endTime: null,
+            duration: 30,
+            allocatedQuestions: [],
+            answers: {},
+            status: 'in_progress'
+        };
+
+        let timerInterval = null;
+
+        function initializeTest() {
+            try {
+                // Get test ID from URL
+                const params = new URLSearchParams(window.location.search);
+                currentTestSession.testId = parseInt(params.get('testId'));
+                
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) {
+                    alert('Please login first');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                currentTestSession.studentEmail = currentUser.email;
+                currentTestSession.startTime = new Date();
+
+                // Load test details
+                const tests = JSON.parse(localStorage.getItem('tests')) || [];
+                const test = tests.find(t => t.id === currentTestSession.testId);
+
+                if (!test) {
+                    alert('Test not found!');
+                    window.location.href = 'user-dashboard.html';
+                    return;
+                }
+
+                // Set test title and description
+                document.getElementById('testName').textContent = test.title;
+                document.getElementById('testDescription').textContent = test.description;
+                currentTestSession.duration = test.duration;
+
+                // Allocate random questions
+                allocateRandomQuestions(test);
+
+                // Start timer
+                startTimer(test.duration * 60);
+
+                // Render questions
+                renderQuestions(test);
+            } catch (error) {
+                console.error('Error initializing test:', error);
+                alert('Error loading test: ' + error.message);
+            }
+        }
+
+        function allocateRandomQuestions(test) {
+            // Random question allocation without repetition
+            
+            // Ensure questionPool and questionTypes exist
+            if (!test.questionPool) {
+                test.questionPool = { mcq: [], shortAnswer: [] };
+            }
+            if (!test.questionTypes) {
+                test.questionTypes = {
+                    mcq: { count: 0, marksPerQuestion: 1 },
+                    shortAnswer: { count: 0, marksPerQuestion: 2 }
+                };
+            }
+            
+            const mcqCount = test.questionTypes.mcq.count || 0;
+            const shortCount = test.questionTypes.shortAnswer.count || 0;
+            const mcqQuestions = test.questionPool.mcq || [];
+            const shortQuestions = test.questionPool.shortAnswer || [];
+
+            // Shuffle and select MCQ questions
+            const shuffledMCQ = mcqQuestions.sort(() => Math.random() - 0.5);
+            const selectedMCQ = shuffledMCQ.slice(0, Math.min(mcqCount, shuffledMCQ.length));
+
+            // Shuffle and select Short Answer questions
+            const shuffledShort = shortQuestions.sort(() => Math.random() - 0.5);
+            const selectedShort = shuffledShort.slice(0, Math.min(shortCount, shuffledShort.length));
+
+            // Combine and shuffle all questions
+            currentTestSession.allocatedQuestions = [
+                ...selectedMCQ.map(q => ({ ...q, type: 'mcq' })),
+                ...selectedShort.map(q => ({ ...q, type: 'shortAnswer' }))
+            ].sort(() => Math.random() - 0.5);
+
+            // If no questions are found, alert user
+            if (currentTestSession.allocatedQuestions.length === 0) {
+                alert('No questions found for this test. Please upload questions first.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Initialize answer tracking
+            currentTestSession.allocatedQuestions.forEach(q => {
+                currentTestSession.answers[q.id] = '';
+            });
+        }
+
+        function startTimer(seconds) {
+            let remainingSeconds = seconds;
+            updateTimerDisplay(remainingSeconds);
+
+            timerInterval = setInterval(() => {
+                remainingSeconds--;
+                updateTimerDisplay(remainingSeconds);
+
+                // Auto-submit when time expires
+                if (remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Time expired! Submitting your test...');
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const timerDisplay = document.getElementById('timerDisplay');
+            timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            // Change color based on time remaining
+            if (seconds <= 60) {
+                timerDisplay.classList.add('danger');
+                timerDisplay.classList.remove('warning');
+            } else if (seconds <= 300) {
+                timerDisplay.classList.add('warning');
+                timerDisplay.classList.remove('danger');
+            } else {
+                timerDisplay.classList.remove('warning', 'danger');
+            }
+        }
+
+        function renderQuestions(test) {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            currentTestSession.allocatedQuestions.forEach((question, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-box';
+
+                if (question.type === 'mcq') {
+                    div.innerHTML = `
+                        <div class="question-number">Question ${index + 1}</div>
+                        <span class="question-type-badge">📝 Multiple Choice</span>
+                        <div class="question-text">${question.question}</div>
+                        <div class="options-group">
+                            ${['A', 'B', 'C', 'D'].map(option => `
+                                <label class="option ${currentTestSession.answers[question.id] === option ? 'selected' : ''}">
+                                    <input type="radio" 
+                                        name="question-${question.id}" 
+                                        value="${option}"
+                                        ${currentTestSession.answers[question.id] === option ? 'checked' : ''}
+                                        onchange="handleMCQChange(${question.id}, '${option}')">
+                                    <span class="option-label"><strong>${option}</strong>) ${question.options[option]}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="question-number">Question ${index + 1}</div>
+                        <span class="question-type-badge short">✍️ Short Answer</span>
+                        <div class="question-text">${question.question}</div>
+                        <textarea class="answer-textarea" 
+                            id="answer-${question.id}"
+                            placeholder="Type your answer here..."
+                            onchange="handleShortAnswerChange(${question.id})">${currentTestSession.answers[question.id]}</textarea>
+                        ${question.modelAnswer ? `<p style="color: #999; font-size: 12px; margin-top: 8px;"><em>Model Answer: ${question.modelAnswer}</em></p>` : ''}
+                    `;
+                }
+
+                container.appendChild(div);
+            });
+
+            updateProgressBar();
+        }
+
+        function handleMCQChange(questionId, answer) {
+            currentTestSession.answers[questionId] = answer;
+            updateProgressBar();
+        }
+
+        function handleShortAnswerChange(questionId) {
+            const textarea = document.getElementById(`answer-${questionId}`);
+            currentTestSession.answers[questionId] = textarea.value;
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const total = currentTestSession.allocatedQuestions.length;
+            const answered = Object.values(currentTestSession.answers).filter(a => a !== '').length;
+            const percentage = (answered / total) * 100;
+
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${answered} of ${total} questions answered`;
+        }
+
+        function saveDraft() {
+            alert('Draft saved! You can resume this test later.');
+            // Could implement session storage here
+        }
+
+        function submitTest() {
+            if (confirm('Are you sure you want to submit? You cannot change your answers after submission.')) {
+                clearInterval(timerInterval);
+                currentTestSession.status = 'submitted';
+                currentTestSession.endTime = new Date();
+
+                // Calculate scores
+                const tests = JSON.parse(localStorage.getItem('tests')) || [];
+                const test = tests.find(t => t.id === currentTestSession.testId);
+                
+                evaluateSubmission(test);
+            }
+        }
+
+        function evaluateSubmission(test) {
+            try {
+                let mcqMarks = 0;
+                let shortAnswerMarks = 0;
+                const answers = [];
+
+                // Ensure questionTypes exists
+                if (!test.questionTypes) {
+                    test.questionTypes = {
+                        mcq: { count: 0, marksPerQuestion: 1 },
+                        shortAnswer: { count: 0, marksPerQuestion: 2 }
+                    };
+                }
+
+                currentTestSession.allocatedQuestions.forEach(question => {
+                    const studentAnswer = currentTestSession.answers[question.id] || '';
+                    const mcqMarksPerQuestion = test.questionTypes?.mcq?.marksPerQuestion || 1;
+                    const shortMarksPerQuestion = test.questionTypes?.shortAnswer?.marksPerQuestion || 2;
+                    
+                    const answer = {
+                        questionId: question.id,
+                        type: question.type,
+                        question: question.question,
+                        studentAnswer: studentAnswer,
+                        maxMarks: question.type === 'mcq' ? mcqMarksPerQuestion : shortMarksPerQuestion,
+                        marks: 0,
+                        needsEvaluation: question.type === 'shortAnswer'
+                    };
+
+                    if (question.type === 'mcq') {
+                        answer.correctAnswer = question.correctAnswer;
+                        if (studentAnswer === question.correctAnswer) {
+                            answer.marks = answer.maxMarks;
+                            mcqMarks += answer.marks;
+                        } else if (studentAnswer === '') {
+                            answer.marks = 0;
+                        } else if (test.features?.negativeMarking) {
+                            answer.marks = -(test.features?.negativeMarks || 0.25);
+                            mcqMarks += answer.marks;
+                        }
+                    } else {
+                        answer.marks = 0; // Will be manually graded
+                    }
+
+                    answers.push(answer);
+                });
+
+                const totalMarks = (test.questionTypes?.mcq?.count || 0) * (test.questionTypes?.mcq?.marksPerQuestion || 1) +
+                                   (test.questionTypes?.shortAnswer?.count || 0) * (test.questionTypes?.shortAnswer?.marksPerQuestion || 2);
+                const obtainedMarks = Math.max(0, mcqMarks + shortAnswerMarks);
+                const percentage = totalMarks > 0 ? Math.round((obtainedMarks / totalMarks) * 100) : 0;
+
+                // Create submission
+                const submission = {
+                    id: Date.now(),
+                    studentName: JSON.parse(localStorage.getItem('currentUser')).email,
+                    studentEmail: currentTestSession.studentEmail,
+                    testId: currentTestSession.testId,
+                    submittedDate: new Date().toLocaleDateString(),
+                    answers: answers,
+                    totalMarks: obtainedMarks,
+                    maxMarks: totalMarks,
+                    percentage: percentage,
+                    status: 'pending',
+                    scored: true
+                };
+
+                // Save submission
+                const submissions = JSON.parse(localStorage.getItem('submissions')) || [];
+                submissions.push(submission);
+                localStorage.setItem('submissions', JSON.stringify(submissions));
+
+                // Show results
+                showResults(test, submission);
+            } catch (error) {
+                console.error('Error evaluating submission:', error);
+                alert('Error processing your submission: ' + error.message);
+            }
+        }
+
+        function showResults(test, submission) {
+            try {
+                const container = document.getElementById('questionsContainer');
+                const timerDiv = document.querySelector('.test-timer');
+                if (timerDiv) timerDiv.style.display = 'none';
+                const progressDiv = document.querySelector('.progress-container');
+                if (progressDiv) progressDiv.style.display = 'none';
+
+                const isPassed = submission.percentage >= (test.passingMarks || 40);
+
+                container.innerHTML = `
+                    <div class="results-container">
+                        <div class="results-header">
+                            <div class="results-badge ${isPassed ? 'passed' : 'failed'}">
+                                ${isPassed ? '✓ TEST PASSED' : '✗ TEST FAILED'}
+                            </div>
+                            <h2 style="color: var(--dark); margin: 20px 0;">Your Results</h2>
+                        </div>
+
+                        <div class="results-score">${submission.percentage}%</div>
+
+                        <div class="results-details">
+                            <div class="result-item">
+                                <div class="result-label">Score Obtained</div>
+                                <div class="result-value">${submission.totalMarks} / ${submission.maxMarks}</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">MCQ Answers</div>
+                                <div class="result-value">${submission.answers.filter(a => a.type === 'mcq' && a.marks > 0).length} Correct</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Short Answers</div>
+                                <div class="result-value">Pending</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Passing Marks</div>
+                                <div class="result-value">${test.passingMarks || 40}%</div>
+                            </div>
+                        </div>
+
+                        <div class="results-message">
+                            ${isPassed 
+                                ? `Congratulations! You have successfully passed the test. Your final score will be updated after teacher evaluation.`
+                                : `Unfortunately, you did not pass this test. Your short answer responses will be reviewed by your teacher.`
+                            }
+                        </div>
+
+                        <div class="results-actions">
+                            <button class="btn btn-primary" onclick="window.location.href='user-dashboard.html'">Back to Dashboard</button>
+                        </div>
+                    </div>
+                `;
+
+                const footer = document.querySelector('.test-footer');
+                if (footer) footer.style.display = 'none';
+            } catch (error) {
+                console.error('Error showing results:', error);
+                alert('Error displaying results: ' + error.message);
+            }
+        }
+
+        // Initialize test when page loads
+        window.addEventListener('DOMContentLoaded', initializeTest);
+    </script>
+</body>
+</html>

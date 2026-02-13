@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Admin Dashboard</h1>
+            <p>Manage tests, questions, and submissions</p>
+        </header>
+
+        <nav class="navbar">
+            <button class="nav-btn active" onclick="showSection('tests')">Tests</button>
+            <button class="nav-btn" onclick="showSection('submissions')">Submissions</button>
+            <button class="nav-btn" onclick="navigateTo('analytics.html')">📊 Analytics</button>
+            <button class="nav-btn" onclick="showSection('settings')">Settings</button>
+            <button class="nav-btn logout-btn" onclick="logout()">Logout</button>
+        </nav>
+
+        <section id="tests" class="section active">
+            <div class="section-header">
+                <div>
+                    <h2>Test Management</h2>
+                    <p class="section-subtitle">Create and manage your tests</p>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-secondary" onclick="navigateTo('create-test.html')">+ Basic Test</button>
+                    <button class="btn btn-primary" onclick="navigateTo('create-advanced-test.html')">+ Advanced Test</button>
+                </div>
+            </div>
+            <div id="tests-list" class="tests-list"></div>
+        </section>
+
+        <section id="submissions" class="section">
+            <div class="section-header">
+                <div>
+                    <h2>Submissions</h2>
+                    <p class="section-subtitle">Review and grade student test submissions</p>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-secondary" onclick="exportResults()">📥 Export Results</button>
+                    <button class="btn btn-primary" onclick="navigateTo('evaluate-submissions.html')">Evaluate Submissions</button>
+                </div>
+            </div>
+            <div id="submissions-list" class="submissions-list"></div>
+        </section>
+
+        <section id="settings" class="section">
+            <div class="section-header">
+                <h2>Settings</h2>
+            </div>
+            <p>Configure your admin dashboard settings here.</p>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Initialize and load data on page load
+        function initAdminDashboard() {
+            try {
+                // Check authentication
+                const currentUser = localStorage.getItem('currentUser');
+                const userRole = localStorage.getItem('userRole');
+                
+                if (!currentUser) {
+                    console.log('No user logged in, redirecting to login');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const user = JSON.parse(currentUser);
+                console.log('Current user:', user);
+                
+                // Check if it's a student (redirect to student dashboard)
+                if (userRole === 'student' || user.role === 'student' || user.role === 'user') {
+                    console.log('Student user detected, redirecting to student dashboard');
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('userRole');
+                    window.location.href = 'user-dashboard.html';
+                    return;
+                }
+                
+                if (user.role !== 'admin') {
+                    console.log('User role is not admin, actual role:', user.role);
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('userRole');
+                    alert('Unauthorized access. Admin login required.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // Initialize data and load
+                initializeData();
+                loadTests();
+                loadSubmissions();
+            } catch (error) {
+                console.error('Error initializing admin dashboard:', error);
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Call immediately if DOM is ready, otherwise wait for DOMContentLoaded
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initAdminDashboard);
+        } else {
+            initAdminDashboard();
+        }
+    </script>
+</body>
+</html>

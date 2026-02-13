@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluate Submissions - Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .submission-evaluation {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .student-info {
+            background: #f8faff;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .student-info p {
+            margin: 6px 0;
+            color: #6b7280;
+        }
+
+        .question-evaluation {
+            background: #fafafa;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .question-type-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-mcq {
+            background: #dbeafe;
+            color: #0c4a6e;
+        }
+
+        .badge-short {
+            background: #fef3c7;
+            color: #78350f;
+        }
+
+        .badge-correct {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .marks-display {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .evaluation-section {
+            margin-top: 20px;
+        }
+
+        .score-input {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .score-input input {
+            width: 100px;
+            padding: 10px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .score-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #f8faff;
+        }
+
+        .evaluation-summary {
+            background: #f8faff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #78350f;
+        }
+
+        .status-passed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Evaluate Submissions</h1>
+            <p>Review and grade student submissions</p>
+        </header>
+
+        <nav class="navbar">
+            <button class="nav-btn" onclick="window.location.href='index.html'">← Back to Dashboard</button>
+        </nav>
+
+        <section class="section active">
+            <div class="section-header">
+                <h2>Student Submissions</h2>
+            </div>
+
+            <div id="submissions-container"></div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function loadSubmissionsForEvaluation() {
+            // Generate sample submissions for demonstration
+            const submissions = [
+                {
+                    id: 1,
+                    studentName: 'John Doe',
+                    studentEmail: 'john@example.com',
+                    testId: 1,
+                    submittedDate: new Date().toLocaleDateString(),
+                    answers: [
+                        {
+                            questionId: 1,
+                            type: 'mcq',
+                            question: 'What is the capital of France?',
+                            studentAnswer: 'B',
+                            correctAnswer: 'B',
+                            marks: 1,
+                            maxMarks: 1
+                        },
+                        {
+                            questionId: 2,
+                            type: 'shortAnswer',
+                            question: 'Explain the concept of photosynthesis.',
+                            studentAnswer: 'Plants use sunlight to create glucose and oxygen',
+                            marks: 0,
+                            maxMarks: 2,
+                            needsEvaluation: true
+                        }
+                    ],
+                    status: 'pending'
+                },
+                {
+                    id: 2,
+                    studentName: 'Jane Smith',
+                    studentEmail: 'jane@example.com',
+                    testId: 1,
+                    submittedDate: new Date().toLocaleDateString(),
+                    answers: [
+                        {
+                            questionId: 1,
+                            type: 'mcq',
+                            question: 'What is the capital of France?',
+                            studentAnswer: 'B',
+                            correctAnswer: 'B',
+                            marks: 1,
+                            maxMarks: 1
+                        },
+                        {
+                            questionId: 2,
+                            type: 'shortAnswer',
+                            question: 'Explain the concept of photosynthesis.',
+                            studentAnswer: 'Process where plants convert light energy into chemical energy using water and CO2',
+                            marks: 0,
+                            maxMarks: 2,
+                            needsEvaluation: true
+                        }
+                    ],
+                    status: 'pending'
+                }
+            ];
+
+            const container = document.getElementById('submissions-container');
+            container.innerHTML = '';
+
+            submissions.forEach((submission, index) => {
+                const mcqMarks = submission.answers
+                    .filter(a => a.type === 'mcq')
+                    .reduce((sum, a) => sum + (a.marks || 0), 0);
+                const shortAnswerMarks = submission.answers
+                    .filter(a => a.type === 'shortAnswer')
+                    .reduce((sum, a) => sum + (a.marks || 0), 0);
+                const totalMarks = submission.answers.reduce((sum, a) => sum + (a.maxMarks || 0), 0);
+                const obtainedMarks = mcqMarks + shortAnswerMarks;
+                const percentage = Math.round((obtainedMarks / totalMarks) * 100);
+                const isPassed = percentage >= 40;
+
+                const div = document.createElement('div');
+                div.className = 'submission-evaluation';
+                div.innerHTML = `
+                    <div class="student-info">
+                        <p><strong>${submission.studentName}</strong> (${submission.studentEmail})</p>
+                        <p>Submitted: ${submission.submittedDate}</p>
+                    </div>
+
+                    ${submission.answers.map((answer, ansIndex) => `
+                        <div class="question-evaluation">
+                            <div class="question-header">
+                                <div>
+                                    <span class="question-type-badge ${answer.type === 'mcq' ? 'badge-mcq' : 'badge-short'}">
+                                        ${answer.type === 'mcq' ? '📝 MCQ' : '✍️ Short Answer'}
+                                    </span>
+                                    <div style="margin-top: 8px;"><strong>Q${ansIndex + 1}. ${answer.question}</strong></div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div class="marks-display" id="marks-display-${index}-${ansIndex}">
+                                        ${answer.marks}/${answer.maxMarks}
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${answer.type === 'mcq' ? `
+                                <div style="margin-top: 12px;">
+                                    <p><strong>Student's Answer:</strong> Option ${answer.studentAnswer}</p>
+                                    <p><strong>Correct Answer:</strong> Option ${answer.correctAnswer}</p>
+                                    <p style="margin-top: 8px;">
+                                        <span class="question-type-badge ${answer.studentAnswer === answer.correctAnswer ? 'badge-correct' : 'badge-incorrect'}">
+                                            ${answer.studentAnswer === answer.correctAnswer ? '✓ Correct' : '✗ Incorrect'}
+                                        </span>
+                                    </p>
+                                </div>
+                            ` : `
+                                <div style="margin-top: 12px;">
+                                    <p><strong>Student's Answer:</strong></p>
+                                    <p style="background: #f9f9f9; padding: 12px; border-radius: 6px; margin-top: 8px;">
+                                        ${answer.studentAnswer}
+                                    </p>
+                                    ${answer.needsEvaluation ? `
+                                        <div class="evaluation-section">
+                                            <p style="color: #f59e0b; font-weight: 600;">Pending Manual Evaluation</p>
+                                            <div class="score-input">
+                                                <label>Marks Obtained:</label>
+                                                <input type="number" id="score-${index}-${ansIndex}" min="0" max="${answer.maxMarks}" value="${answer.marks}" placeholder="0">
+                                                <span>/ ${answer.maxMarks}</span>
+                                            </div>
+                                        </div>
+                                    ` : `
+                                        <p style="margin-top: 12px;"><strong>Marks:</strong> ${answer.marks}/${answer.maxMarks}</p>
+                                    `}
+                                </div>
+                            `}
+                        </div>
+                    `).join('')}
+
+                    <div class="evaluation-summary">
+                        <div class="summary-row">
+                            <span>MCQ Score:</span>
+                            <span class="summary-value">${mcqMarks} marks</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Short Answer Score:</span>
+                            <span class="summary-value">${shortAnswerMarks} marks</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Score:</span>
+                            <span class="summary-value">${obtainedMarks}/${totalMarks}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Percentage:</span>
+                            <span class="summary-value">${percentage}%</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Status:</span>
+                            <span class="status-badge ${isPassed ? 'status-passed' : 'status-failed'}">
+                                ${isPassed ? '✓ PASSED' : '✗ FAILED'}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="publishSubmission(${submission.id})">Publish Results</button>
+                        <button class="btn btn-secondary" onclick="alert('Feedback functionality coming soon!')">Add Feedback</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function publishSubmission(submissionId) {
+            alert('Results published successfully!');
+            // Update marks from evaluation
+        }
+
+        window.addEventListener('DOMContentLoaded', loadSubmissionsForEvaluation);
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Submissions - Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Student Submissions</h1>
+            <p>Review and grade student test submissions</p>
+        </header>
+
+        <nav class="navbar">
+            <button class="nav-btn" onclick="window.location.href='index.html'">← Back to Dashboard</button>
+        </nav>
+
+        <section class="section active">
+            <div class="section-header">
+                <div>
+                    <h2>All Submissions</h2>
+                    <p class="section-subtitle">Review, grade, and publish student submissions</p>
+                </div>
+                <button class="btn btn-secondary" onclick="refreshSubmissions()">↻ Refresh</button>
+            </div>
+
+            <div id="submissions-list" class="submissions-list"></div>
+            <div id="no-submissions" style="text-align: center; padding: 40px; color: #999;">
+                <p>No submissions yet</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Refresh submissions
+        function refreshSubmissions() {
+            loadSubmissions();
+            const noSubmissionsDiv = document.getElementById('no-submissions');
+            const submissionsList = document.getElementById('submissions-list');
+            
+            if (submissionsList.innerHTML === '') {
+                noSubmissionsDiv.style.display = 'block';
+            } else {
+                noSubmissionsDiv.style.display = 'none';
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            refreshSubmissions();
+        });
+    </script>
+</body>
+</html>

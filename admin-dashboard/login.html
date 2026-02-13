@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Admin & User Portal</title>
+    <link rel="stylesheet" href="login-styles.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Admin & User Portal</h1>
+                <p>Manage tests and submissions</p>
+            </div>
+
+            <div class="login-tabs">
+                <button class="login-tab active" onclick="switchTab('admin')">Admin Login</button>
+                <button class="login-tab" onclick="switchTab('user')">User Login</button>
+            </div>
+
+            <!-- Admin Login Form -->
+            <form id="admin-login" class="login-form active" onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label for="admin-email">Email</label>
+                    <input type="email" id="admin-email" placeholder="admin@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="admin-remember">
+                    <label for="admin-remember">Remember me</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Login as Admin</button>
+            </form>
+
+            <!-- User Login Form -->
+            <form id="user-login" class="login-form" onsubmit="handleUserLogin(event)">
+                <div class="form-group">
+                    <label for="user-email">Email</label>
+                    <input type="email" id="user-email" placeholder="student@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="user-password">Password</label>
+                    <input type="password" id="user-password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="user-remember">
+                    <label for="user-remember">Remember me</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Login as User</button>
+            </form>
+
+            <div class="login-footer">
+                <p>Don't have an account? <a href="#" onclick="toggleSignup()">Sign up here</a></p>
+            </div>
+        </div>
+
+        <!-- Demo Credentials -->
+        <div class="demo-info">
+            <h3>Demo Credentials</h3>
+            <div class="demo-item">
+                <p><strong>Admin:</strong></p>
+                <p>Email: admin@test.com</p>
+                <p>Password: admin123</p>
+            </div>
+            <div class="demo-item">
+                <p><strong>User:</strong></p>
+                <p>Email: user@test.com</p>
+                <p>Password: user123</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="login-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .user-header {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .user-info {
+            background: #f0fdf4;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #48bb78;
+        }
+
+        .user-info p {
+            color: #2d5f2f;
+            margin: 8px 0;
+        }
+
+        .logout-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .available-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .test-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .test-item:hover {
+            box-shadow: 0 12px 24px rgba(72, 187, 120, 0.15);
+            transform: translateY(-6px);
+        }
+
+        .test-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            border-radius: 12px 12px 0 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="user-header">
+            <h1>Student Dashboard</h1>
+            <p>Take tests and view your results</p>
+        </header>
+
+        <nav class="navbar">
+            <button class="nav-btn active" onclick="showSection('tests')">Available Tests</button>
+            <button class="nav-btn" onclick="showSection('results')">My Results</button>
+            <button class="nav-btn" onclick="logout()">Logout</button>
+        </nav>
+
+        <section id="tests" class="section active">
+            <div class="user-info">
+                <h3>Welcome, <span id="user-name">Student</span>!</h3>
+                <p>Email: <span id="user-email">user@test.com</span></p>
+                <p>Status: <strong>Active</strong></p>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <h2>Available Tests</h2>
+                    <p class="section-subtitle">Take the following tests to test your knowledge</p>
+                </div>
+            </div>
+
+            <div id="tests-list" class="available-tests"></div>
+        </section>
+
+        <section id="results" class="section">
+            <div class="section-header">
+                <h2>My Test Results</h2>
+            </div>
+            <div id="results-list" class="submissions-list"></div>
+            <div id="no-results" style="text-align: center; padding: 40px; color: #999;">
+                <p>No test results yet. Start taking tests!</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Load user dashboard
+        function initUserDashboard() {
+            try {
+                const currentUser = localStorage.getItem('currentUser');
+                const userRole = localStorage.getItem('userRole');
+
+                if (!currentUser) {
+                    console.log('No current user found, redirecting to login');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const user = JSON.parse(currentUser);
+                console.log('Current user:', user);
+                console.log('User role:', userRole || user.role);
+
+                // Check if user is a student (not admin)
+                if (userRole !== 'student' && user.role !== 'student' && user.role !== 'user') {
+                    console.log('Invalid role, redirecting to login');
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('userRole');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // Initialize data first
+                initializeData();
+
+                // Load user info
+                const userNameEl = document.getElementById('user-name');
+                const userEmailEl = document.getElementById('user-email');
+                if (userNameEl) userNameEl.textContent = user.name || 'Student';
+                if (userEmailEl) userEmailEl.textContent = user.email;
+
+                // Load available tests
+                loadAvailableTests();
+                loadUserResults();
+            } catch (error) {
+                console.error('Error initializing user dashboard:', error);
+                alert('Error loading dashboard: ' + error.message);
+                window.location.href = 'login.html';
+            }
+        }
+
+        function loadAvailableTests() {
+            try {
+                const tests = JSON.parse(localStorage.getItem('tests')) || [];
+                const submissions = JSON.parse(localStorage.getItem('submissions')) || [];
+                const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+                const testsList = document.getElementById('tests-list');
+                if (!testsList) return;
+                testsList.innerHTML = '';
+
+            // Filter tests that have questions
+            const availableTests = tests.filter(test => {
+                const totalQuestions = (test.questionPool?.mcq?.length || 0) + (test.questionPool?.shortAnswer?.length || 0);
+                return totalQuestions > 0;
+            });
+
+            if (availableTests.length === 0) {
+                testsList.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999;">No tests available at the moment. Admins need to add questions to tests.</p>';
+                return;
+            }
+
+            availableTests.forEach(test => {
+                const hasSubmitted = submissions.some(s => s.testId === test.id && s.studentEmail.toLowerCase() === currentUser.email.toLowerCase());
+                const totalQuestions = (test.questionPool?.mcq?.length || 0) + (test.questionPool?.shortAnswer?.length || 0);
+                
+                const testCard = document.createElement('div');
+                testCard.className = 'test-item';
+                testCard.style.position = 'relative';
+                testCard.innerHTML = `
+                    <h3>${test.title}</h3>
+                    <p>${test.description}</p>
+                    <p style="font-size: 13px; color: #6b7280; margin: 12px 0;">
+                        ⏱️ Duration: ${test.duration || 'N/A'} mins | 
+                        ⭐ Total Marks: ${test.totalMarks || 0} | 
+                        📝 Questions: ${totalQuestions}
+                    </p>
+                    <div style="margin-top: 20px; display: flex; gap: 8px;">
+                        ${!hasSubmitted 
+                            ? `<button class="btn btn-primary" onclick="startTest(${test.id})" style="flex: 1;">🚀 Start Test</button>`
+                            : `<button class="btn btn-secondary" style="flex: 1;" disabled>✓ Submitted</button><button class="btn btn-secondary" onclick="viewResults(${test.id})" style="flex: 1;">View Results</button>`
+                        }
+                    </div>
+                `;
+                testsList.appendChild(testCard);
+            });
+            } catch (error) {
+                console.error('Error loading tests:', error);
+            }
+        }
+
+        function loadUserResults() {
+            try {
+                const submissions = JSON.parse(localStorage.getItem('submissions')) || [];
+                const tests = JSON.parse(localStorage.getItem('tests')) || [];
+                const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+                const resultsList = document.getElementById('results-list');
+                const noResults = document.getElementById('no-results');
+                if (!resultsList || !noResults) return;
+
+            // Filter submissions for current user
+            const userSubmissions = submissions.filter(s => s.studentEmail.toLowerCase() === currentUser.email.toLowerCase());
+
+            resultsList.innerHTML = '';
+
+            if (userSubmissions.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+
+            userSubmissions.forEach(submission => {
+                const test = tests.find(t => t.id === submission.testId);
+                const passingMarks = test?.passingMarks || 40;
+                const isPassed = submission.percentage >= passingMarks;
+                
+                const submissionItem = document.createElement('div');
+                submissionItem.className = 'submission-item';
+                submissionItem.innerHTML = `
+                    <div class="submission-info">
+                        <h4>${test?.title || 'Unknown Test'}</h4>
+                        <p>Submitted: ${submission.submittedDate}</p>
+                        <p>Status: ${submission.status === 'published' ? (isPassed ? '✓ Passed' : '✗ Failed') : '⏳ Pending Evaluation'}</p>
+                    </div>
+                    <div>
+                        <p style="font-weight: 600; font-size: 18px; color: #667eea;">
+                            ${submission.percentage}%
+                        </p>
+                        <p style="font-size: 12px; color: #6b7280;">
+                            Score: ${submission.totalMarks} / ${submission.maxMarks}
+                        </p>
+                    </div>
+                `;
+                resultsList.appendChild(submissionItem);
+            });
+            } catch (error) {
+                console.error('Error loading results:', error);
+            }
+        }
+
+        function startTest(testId) {
+            window.location.href = `test-interface.html?testId=${testId}`;
+        }
+
+        function viewResults(testId) {
+            alert('Detailed results view coming soon!');
+        }
+
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            const navBtns = document.querySelectorAll('.nav-btn');
+
+            sections.forEach(section => section.classList.remove('active'));
+            navBtns.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function logout() {
+            try {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userRole');
+                showNotification('Logged out successfully', 'success');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Logout error:', error);
+                window.location.href = 'login.html';
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 16px 24px;
+                background: ${type === 'success' ? '#48bb78' : '#ff6b6b'};
+                color: white;
+                border-radius: 8px;
+                font-weight: 600;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                z-index: 1000;
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Initialize on page load
+        if (document.readyState === 'loading') {
+            // Document is still loading
+            window.addEventListener('DOMContentLoaded', initUserDashboard);
+        } else {
+            // Document is already loaded
+            initUserDashboard();
+        }
+    </script>
+</body>
+</html>

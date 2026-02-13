@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Questions - Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Upload Questions</h1>
+            <p>Add questions to your test via CSV file</p>
+        </header>
+
+        <nav class="navbar">
+            <button class="nav-btn" onclick="window.location.href='index.html'">← Back to Dashboard</button>
+        </nav>
+
+        <section class="section active">
+            <div class="section-header">
+                <div>
+                    <h2>Upload Questions File</h2>
+                    <p class="section-subtitle">Import questions from CSV format</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleUploadQuestionsForm(event)">
+                <div class="form-group">
+                    <label for="test-id">Test ID</label>
+                    <input type="number" id="test-id" placeholder="Test ID" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="questions-file">Upload CSV File</label>
+                    <input type="file" id="questions-file" accept=".csv" required>
+                    <p style="margin-top: 10px; color: #6b7280; font-size: 0.9em;">
+                        CSV Format: Question,OptionA,OptionB,OptionC,OptionD,CorrectAnswer
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label>Instructions</label>
+                    <ul style="margin-left: 20px; color: #6b7280; line-height: 1.8;">
+                        <li>Download the CSV template from below</li>
+                        <li>Fill in your questions and options</li>
+                        <li>Ensure correct answers match one of the options</li>
+                        <li>Upload the completed file</li>
+                    </ul>
+                </div>
+
+                <button type="button" class="btn btn-secondary" onclick="downloadTemplate()">📥 Download CSV Template</button>
+                <button type="submit" class="btn btn-primary">📤 Upload Questions</button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='index.html'">Cancel</button>
+            </form>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Load test ID from localStorage
+        window.addEventListener('DOMContentLoaded', function() {
+            const testId = localStorage.getItem('currentTestId');
+            if (testId) {
+                document.getElementById('test-id').value = testId;
+            }
+        });
+
+        // Download CSV template
+        function downloadTemplate() {
+            const template = `Question,OptionA,OptionB,OptionC,OptionD,CorrectAnswer
+"What is the capital of France?","London","Paris","Berlin","Madrid","Paris"
+"What is 2 + 2?","3","4","5","6","4"
+"Who wrote Romeo and Juliet?","Charles Dickens","William Shakespeare","Jane Austen","Mark Twain","William Shakespeare"`;
+
+            const blob = new Blob([template], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'questions-template.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

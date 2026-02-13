@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Questions - Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .question-form {
+            background: #f8faff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .question-type-select {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .type-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .type-option.active {
+            border-color: var(--primary);
+            background: #f8faff;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .type-option:hover {
+            border-color: var(--primary);
+        }
+
+        .option-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .option-input input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .option-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .correct-radio {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .question-bank {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 16px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-item {
+            background: #f8faff;
+            padding: 12px;
+            border-left: 3px solid var(--primary);
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-item.short-answer {
+            border-left-color: var(--secondary);
+        }
+
+        .question-item-content {
+            flex: 1;
+        }
+
+        .question-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            border-radius: 4px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #f8faff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Manage Questions</h1>
+            <p>Add MCQ and Short Answer questions to your test</p>
+        </header>
+
+        <nav class="navbar">
+            <button class="nav-btn" onclick="window.location.href='index.html'">← Back to Dashboard</button>
+        </nav>
+
+        <section class="section active">
+            <div class="section-header">
+                <div>
+                    <h2 id="test-title">Test Questions</h2>
+                    <p class="section-subtitle" id="test-info"></p>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="mcq-added">0</div>
+                    <div class="stat-label">MCQ Questions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="short-added">0</div>
+                    <div class="stat-label">Short Answer</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-added">0</div>
+                    <div class="stat-label">Total Questions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="progress">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+            </div>
+
+            <!-- Add Question Form -->
+            <div class="question-form">
+                <h3 style="margin-bottom: 20px; color: var(--dark);">Add Question</h3>
+
+                <div class="question-type-select">
+                    <div class="type-option active" onclick="selectQuestionType('mcq')">
+                        <div>📝</div>
+                        <div>MCQ</div>
+                    </div>
+                    <div class="type-option" onclick="selectQuestionType('short')">
+                        <div>✍️</div>
+                        <div>Short Answer</div>
+                    </div>
+                </div>
+
+                <!-- MCQ Form -->
+                <div id="mcq-form" style="display: block;">
+                    <div class="form-group">
+                        <label>MCQ Question</label>
+                        <textarea id="mcq-question" placeholder="Enter the MCQ question" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Options</label>
+                        <div id="mcq-options"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Correct Answer</label>
+                        <select id="mcq-correct-answer">
+                            <option value="">Select correct option</option>
+                            <option value="A">Option A</option>
+                            <option value="B">Option B</option>
+                            <option value="C">Option C</option>
+                            <option value="D">Option D</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" onclick="addMCQQuestion()">Add MCQ</button>
+                </div>
+
+                <!-- Short Answer Form -->
+                <div id="short-form" style="display: none;">
+                    <div class="form-group">
+                        <label>Short Answer Question</label>
+                        <textarea id="short-question" placeholder="Enter the short answer question" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Model Answer (Optional)</label>
+                        <textarea id="short-answer" placeholder="Enter the model answer or key points" rows="3"></textarea>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" onclick="addShortQuestion()">Add Question</button>
+                </div>
+            </div>
+
+            <!-- Question Bank -->
+            <div style="margin-top: 30px;">
+                <h3 style="margin-bottom: 16px; color: var(--dark);">Question Bank</h3>
+                <div id="question-bank" class="question-bank">
+                    <p style="text-align: center; color: #999; padding: 20px;">No questions added yet</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="margin-top: 30px; display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="saveQuestionPool()">Save & Continue</button>
+                <button class="btn btn-secondary" onclick="window.location.href='index.html'">Cancel</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentTestId = new URLSearchParams(window.location.search).get('testId');
+        let questionPool = { mcq: [], shortAnswer: [] };
+        let currentQuestionType = 'mcq';
+
+        function selectQuestionType(type) {
+            currentQuestionType = type;
+            document.querySelectorAll('.type-option').forEach(el => el.classList.remove('active'));
+            event.target.closest('.type-option').classList.add('active');
+
+            document.getElementById('mcq-form').style.display = type === 'mcq' ? 'block' : 'none';
+            document.getElementById('short-form').style.display = type === 'short' ? 'block' : 'none';
+        }
+
+        function createMCQOptions() {
+            const container = document.getElementById('mcq-options');
+            container.innerHTML = '';
+            const options = ['A', 'B', 'C', 'D'];
+            
+            options.forEach(option => {
+                const div = document.createElement('div');
+                div.className = 'option-input';
+                div.innerHTML = `
+                    <input type="text" id="option-${option}" placeholder="Option ${option}">
+                    <input type="radio" name="correct" value="${option}" class="correct-radio">
+                    <label for="option-${option}" style="margin: 0; font-size: 0.9em;">Correct</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addMCQQuestion() {
+            const question = document.getElementById('mcq-question').value.trim();
+            if (!question) {
+                alert('Please enter the question');
+                return;
+            }
+
+            const options = {
+                A: document.getElementById('option-A').value.trim(),
+                B: document.getElementById('option-B').value.trim(),
+                C: document.getElementById('option-C').value.trim(),
+                D: document.getElementById('option-D').value.trim()
+            };
+
+            if (!Object.values(options).every(o => o)) {
+                alert('Please fill all options');
+                return;
+            }
+
+            const correctAnswer = document.querySelector('input[name="correct"]:checked').value;
+            if (!correctAnswer) {
+                alert('Please select the correct answer');
+                return;
+            }
+
+            const mcqQuestion = {
+                id: Date.now(),
+                type: 'mcq',
+                question: question,
+                options: options,
+                correctAnswer: correctAnswer
+            };
+
+            questionPool.mcq.push(mcqQuestion);
+            
+            // Clear form
+            document.getElementById('mcq-question').value = '';
+            createMCQOptions();
+
+            updateQuestionBank();
+            alert('MCQ question added successfully!');
+        }
+
+        function addShortQuestion() {
+            const question = document.getElementById('short-question').value.trim();
+            if (!question) {
+                alert('Please enter the question');
+                return;
+            }
+
+            const shortQuestion = {
+                id: Date.now(),
+                type: 'shortAnswer',
+                question: question,
+                modelAnswer: document.getElementById('short-answer').value.trim()
+            };
+
+            questionPool.shortAnswer.push(shortQuestion);
+
+            // Clear form
+            document.getElementById('short-question').value = '';
+            document.getElementById('short-answer').value = '';
+
+            updateQuestionBank();
+            alert('Short answer question added successfully!');
+        }
+
+        function deleteQuestion(id, type) {
+            if (confirm('Are you sure you want to delete this question?')) {
+                if (type === 'mcq') {
+                    questionPool.mcq = questionPool.mcq.filter(q => q.id !== id);
+                } else {
+                    questionPool.shortAnswer = questionPool.shortAnswer.filter(q => q.id !== id);
+                }
+                updateQuestionBank();
+            }
+        }
+
+        function updateQuestionBank() {
+            const bank = document.getElementById('question-bank');
+            const allQuestions = [...questionPool.mcq, ...questionPool.shortAnswer];
+
+            if (allQuestions.length === 0) {
+                bank.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No questions added yet</p>';
+            } else {
+                bank.innerHTML = allQuestions.map(q => `
+                    <div class="question-item ${q.type === 'shortAnswer' ? 'short-answer' : ''}">
+                        <div class="question-item-content">
+                            <strong>${q.type === 'mcq' ? '📝 MCQ' : '✍️ Short Answer'}:</strong> ${q.question.substring(0, 60)}...
+                        </div>
+                        <div class="question-item-actions">
+                            <button class="btn btn-small btn-secondary" onclick="deleteQuestion(${q.id}, '${q.type}')">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const totalQuestions = questionPool.mcq.length + questionPool.shortAnswer.length;
+            const tests = JSON.parse(localStorage.getItem('tests')) || [];
+            const currentTest = tests.find(t => t.id == currentTestId);
+            const requiredQuestions = (currentTest?.questionTypes.mcq.count || 0) + (currentTest?.questionTypes.shortAnswer.count || 0);
+            const progress = requiredQuestions > 0 ? Math.round((totalQuestions / requiredQuestions) * 100) : 0;
+
+            document.getElementById('mcq-added').textContent = questionPool.mcq.length;
+            document.getElementById('short-added').textContent = questionPool.shortAnswer.length;
+            document.getElementById('total-added').textContent = totalQuestions;
+            document.getElementById('progress').textContent = Math.min(progress, 100) + '%';
+        }
+
+        function saveQuestionPool() {
+            const tests = JSON.parse(localStorage.getItem('tests')) || [];
+            const testIndex = tests.findIndex(t => t.id == currentTestId);
+
+            if (testIndex !== -1) {
+                tests[testIndex].questionPool = questionPool;
+                localStorage.setItem('tests', JSON.stringify(tests));
+                alert('Questions saved successfully!');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', function() {
+            const tests = JSON.parse(localStorage.getItem('tests')) || [];
+            const test = tests.find(t => t.id == currentTestId);
+
+            if (test) {
+                document.getElementById('test-title').textContent = test.title;
+                document.getElementById('test-info').textContent = 
+                    `MCQ: ${test.questionTypes.mcq.count} | Short Answer: ${test.questionTypes.shortAnswer.count}`;
+                
+                if (test.questionPool) {
+                    questionPool = test.questionPool;
+                }
+            }
+
+            createMCQOptions();
+            updateQuestionBank();
+        });
+    </script>
+</body>
+</html>
